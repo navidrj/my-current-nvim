@@ -1,0 +1,90 @@
+1. نصب FreeRDP روی اوبونتو
+sudo apt update
+sudo apt install freerdp2-x11
+
+
+بررسی:
+
+xfreerdp --version
+
+2. اتصال به سرور ویندوز (بدون ذخیره پسورد)
+xfreerdp /v:152.89.253.199:44316 \
+/u:administrator
+
+
+پسورد هنگام اتصال پرسیده می‌شود.
+
+3. اتصال + File Sharing (روش استاندارد و پیشنهادی)
+اشتراک یک پوشه از اوبونتو داخل ویندوز
+xfreerdp /v:152.89.253.199:44316 \
+/u:administrator \
+/drive:local,/home/USER/Downloads
+
+
+🔹 USER = نام کاربری اوبونتو
+
+4. دسترسی به فایل‌ها داخل ویندوز
+
+در File Explorer ویندوز:
+
+This PC → local (\\tsclient)
+
+
+یا مستقیم:
+
+\\tsclient\
+
+
+هر فایلی که اینجا کپی کنید، بلافاصله روی:
+
+/home/USER/Downloads
+
+
+در اوبونتو ذخیره می‌شود.
+
+5. چند پوشه Share شده (حرفه‌ای‌تر)
+xfreerdp /v:152.89.253.199:44316 \
+/u:administrator \
+/drive:dl,/home/USER/Downloads \
+/drive:docs,/home/USER/Documents
+
+
+در ویندوز:
+
+\\tsclient\dl
+\\tsclient\docs
+
+6. دستور کامل پیشنهادی (بهینه برای اینترنت و کار روزمره)
+xfreerdp /v:152.89.253.199:44316 \
+/u:administrator \
+/drive:local,/home/USER/Downloads \
+/network:auto \
+/size:1920x1080 \
+/clipboard
+
+
+ویژگی‌ها:
+
+اشتراک فایل
+
+Clipboard فعال (Copy / Paste)
+
+تنظیم خودکار شبکه
+
+رزولوشن مناسب
+
+7. خطاهای رایج و رفع سریع
+پوشه Share شده دیده نمی‌شود
+ls /home/USER/Downloads
+chmod 755 /home/USER/Downloads
+
+صفحه سیاه یا لگ
+/network:lan
+
+ارور Authentication
+
+یوزرنیم یا پسورد ویندوز اشتباه است
+
+اگر Domain دارد:
+
+/d:DOMAIN
