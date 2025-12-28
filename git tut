@@ -441,3 +441,151 @@ gpg --armor --export ABCD1234EF567890
 
 
 در GitHub → Settings → SSH and GPG keys اضافه کن
+
+
+Git Blame و Git Bisect – راهنمای عملی
+1️⃣ Git Blame
+کاربرد
+
+git blame نشان می‌دهد که هر خط از یک فایل آخرین بار توسط چه کسی و در کدام commit تغییر کرده است.
+
+ابزار مهم برای:
+
+Debug
+
+Code Review
+
+بررسی مسئول تغییرات
+
+دستورات پایه
+git blame <file>
+
+مثال عملی
+git blame app.py
+
+
+خروجی نمونه:
+
+a1b2c3d4 (Ali 2024-11-10 12:30:45 +0330  12) def calculate():
+
+
+توضیح:
+
+a1b2c3d4 → هش commit
+
+Ali → نویسنده
+
+تاریخ و زمان
+
+شماره خط
+
+محتوای خط
+
+محدود کردن بازه خطوط
+git blame -L 10,20 app.py
+
+
+فقط خطوط ۱۰ تا ۲۰ را بررسی می‌کند.
+
+گزینه‌های مهم
+
+نمایش ایمیل نویسنده:
+
+git blame -e app.py
+
+
+نادیده گرفتن تغییرات فاصله‌ها:
+
+git blame -w app.py
+
+
+دنبال کردن تغییر نام فایل:
+
+git blame --follow old_name.py
+
+
+ترکیب با git show:
+
+git show a1b2c3d4
+
+سناریوهای واقعی
+
+پیدا کردن مسئول یک باگ:
+
+git blame buggy_file.js
+
+
+بررسی تغییر مشکوک:
+
+git blame -L 45,45 main.c
+
+
+بررسی کد قدیمی و legacy:
+
+git blame legacy_code.py
+git show <commit>
+
+2️⃣ Git Bisect
+کاربرد
+
+git bisect برای پیدا کردن commit خراب (bug-introducing) با روش جستجوی دودویی استفاده می‌شود.
+
+ابزار عالی برای Regression Bugs.
+
+مراحل کار
+1. شروع bisect
+git bisect start
+
+2. مشخص کردن commit خراب
+git bisect bad
+git bisect bad HEAD
+
+3. مشخص کردن commit سالم
+git bisect good <commit>
+
+
+مثال:
+
+git bisect good a1b2c3d
+
+4. چرخه تست
+
+تست برنامه روی commit جاری
+
+اگر خراب:
+
+git bisect bad
+
+
+اگر سالم:
+
+git bisect good
+
+
+Git نصف تاریخچه را می‌گیرد و تکرار می‌کند تا commit خراب پیدا شود.
+
+پایان Bisect
+abc12345 is the first bad commit
+
+بازگشت به HEAD اصلی
+git bisect reset
+
+اتوماتیک‌سازی با اسکریپت
+git bisect run ./test.sh
+git bisect run npm test
+
+
+خروجی 0 → سالم
+
+خروجی غیر صفر → خراب
+
+رد کردن commit خاص
+git bisect skip
+git bisect skip <commit>
+
+مثال کامل
+git bisect start
+git bisect bad HEAD
+git bisect good v1.2
+# تست → bad/good
+git bisect reset
