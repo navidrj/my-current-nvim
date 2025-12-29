@@ -589,3 +589,177 @@ git bisect bad HEAD
 git bisect good v1.2
 # تست → bad/good
 git bisect reset
+
+
+Git Stash & Clean – راهنمای کاربردی
+1️⃣ git stash
+کاربرد
+
+ذخیره‌ی موقت تغییرات انجام‌شده (Tracked files) بدون commit
+برای وقتی که:
+
+وسط کار هستی
+
+می‌خواهی شاخه عوض کنی
+
+یا سریع working tree را تمیز کنی
+
+دستور پایه
+git stash
+
+چه اتفاقی می‌افتد؟
+
+تغییرات tracked ذخیره می‌شوند
+
+working directory تمیز می‌شود
+
+فایل‌ها به آخرین commit برمی‌گردند
+
+سناریو
+
+در حال کدنویسی هستی، ولی:
+
+می‌خواهی سریع branch عوض کنی
+
+یا pull بگیری
+
+git stash
+git checkout main
+
+2️⃣ git stash list
+کاربرد
+
+نمایش تمام stashهای ذخیره‌شده
+
+git stash list
+
+خروجی نمونه
+stash@{0}: On dev: fix login bug
+stash@{1}: On main: test refactor
+
+
+📌 stash@{0} = آخرین stash
+
+3️⃣ git stash pop
+کاربرد
+
+اعمال stash
+
+حذف stash از لیست
+
+git stash pop
+
+نتیجه
+
+تغییرات برمی‌گردند
+
+stash حذف می‌شود
+
+⚠️ اگر conflict ایجاد شود:
+
+stash حذف نمی‌شود
+
+باید conflict را حل کنی
+
+اعمال stash خاص
+git stash pop stash@{1}
+
+4️⃣ git stash apply
+کاربرد
+
+اعمال stash بدون حذف آن
+
+git stash apply
+
+
+یا:
+
+git stash apply stash@{1}
+
+
+📌 تفاوت کلیدی:
+
+دستور	stash حذف می‌شود؟
+pop	✅ بله
+apply	❌ خیر
+سناریوی حرفه‌ای
+
+می‌خواهی یک stash را روی چند branch امتحان کنی:
+
+git stash apply stash@{0}
+
+5️⃣ git stash push -m "message"
+کاربرد
+
+ذخیره stash با پیام مشخص (بسیار توصیه می‌شود)
+
+git stash push -m "WIP: login form validation"
+
+مزیت
+
+مدیریت بهتر stashها
+
+تشخیص سریع stash موردنظر
+
+📌 جایگزین مدرن برای:
+
+git stash save "message"   ❌ (deprecated)
+
+6️⃣ git clean -f
+کاربرد
+
+حذف فایل‌های Untracked (خطرناک)
+
+git clean -f
+
+چه چیزهایی حذف می‌شوند؟
+
+فایل‌هایی که git add نشده‌اند
+
+فایل‌های ساخته‌شده (build، temp)
+
+⚠️ برگشت‌پذیر نیست
+
+پیش‌نمایش قبل از حذف (بسیار مهم)
+git clean -n
+
+حذف پوشه‌ها هم
+git clean -fd
+
+🧠 ترکیب حرفه‌ای Stash + Clean
+سناریوی واقعی
+
+می‌خواهی پروژه را کاملاً تمیز کنی:
+
+git stash
+git clean -fd
+
+
+بعداً:
+
+git stash pop
+
+⚠️ نکات مهم و دام‌های رایج
+
+git stash فقط Tracked files را ذخیره می‌کند
+
+برای Untracked files:
+
+git stash -u
+
+
+یا:
+
+git stash push -u -m "include untracked"
+
+
+git clean بسیار خطرناک است → همیشه اول -n
+
+📌 خلاصه سریع (Cheat Sheet)
+git stash
+git stash list
+git stash push -m "message"
+git stash pop
+git stash apply stash@{n}
+git clean -n
+git clean -fd
