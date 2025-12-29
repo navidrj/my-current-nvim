@@ -1,0 +1,765 @@
+راهنمای کامل Git – Workflow استاندارد
+
+این سند شامل ترتیب منطقی دستورات Git بر اساس workflow استاندارد (از مبتدی تا پیشرفته) است. دستورات مرتبط کنار هم قرار گرفته‌اند و هر کدام توضیح کاربردی دارند.
+
+--------------------------------
+1. راه‌اندازی اولیه مخزن
+--------------------------------
+git init
+ایجاد یک مخزن Git جدید در پوشه فعلی.
+
+--------------------------------
+2. بررسی وضعیت پروژه
+--------------------------------
+git status
+نمایش وضعیت فایل‌ها و stage.
+
+git diff
+نمایش تفاوت فایل‌ها قبل از stage
+
+git diff --staged
+نمایش تفاوت فایل‌های stage شده.
+Git diff HEAD
+--------------------------------
+3. Stage کردن تغییرات
+--------------------------------
+git add . (git add -a) -a (ALL)
+اضافه کردن تمام تغییرات به staging area.
+
+--------------------------------
+4. ثبت تغییرات
+--------------------------------
+git commit -m "message"
+ذخیره تغییرات به صورت دائمی.
+
+--------------------------------
+5. مدیریت شاخه‌ها
+--------------------------------
+git branch
+نمایش شاخه‌ها.
+
+git branch -a
+نمایش شاخه‌های local و remote.
+
+git checkout -b dev
+ساخت و سوئیچ به شاخه جدید.
+Git branch -d dev(حذف شاخه)
+git checkout main
+بازگشت به شاخه اصلی.
+
+git branch -d dev
+حذف شاخه merge شده.
+
+--------------------------------
+6. ادغام شاخه‌ها
+--------------------------------
+git merge dev
+ادغام تغییرات شاخه dev در شاخه فعلی.
+
+--------------------------------
+7. بازگردانی تغییرات
+--------------------------------
+git reset
+خارج کردن فایل از stage.
+اگر بعد از دستور بالا بزنیم
+git checkout  (برمیگرده به کامیت قبلی و تمامی تغییرات به کامیت قبلی برمیگرده)
+git reset --hard <commit>
+بازگشت کامل (خطرناک).
+
+git revert <commit>
+بازگردانی امن با commit جدید.
+1️⃣ git reset --hard <commit>
+بازگشت کامل به یک commit قبلی (خطرناک)
+سناریو
+چند
+commit
+اخیر خراب شده‌اند (مثلاً باگ جدی یا فایل‌های اشتباه) و می‌خواهی همه تغییرات بعد از یک نقطه را کلاً حذف کنی.
+مثال
+فرض کن تاریخچه این است:
+a1b2c3d  add login
+d4e5f6g  break payment logic   ❌
+h7i8j9k  test debug code       ❌
+می‌خواهی برگردی به a1b2c3d:
+git reset --hard a1b2c3d
+نتیجه
+    • تمام commitهای بعد از a1b2c3d پاک می‌شوند
+    • فایل‌ها دقیقاً مثل آن commit می‌شوند
+    • هیچ راه برگشتی نیست مگر backup
+📌 استفاده فقط وقتی:
+    • branch شخصی است
+    • یا هنوز push نشده
+2️⃣ git revert <commit>
+برگرداندن امن یک commit با commit جدید
+سناریو
+یک commit خراب به GitHub push شده و نمی‌خواهی تاریخچه را دستکاری کنی.
+مثال
+a1b2c3d  add login
+d4e5f6g  break payment logic ❌
+git revert d4e5f6g
+نتیجه
+a1b2c3d  add login
+d4e5f6g  break payment logic
+x9y8z7w  revert "break payment logic" ✅
+📌 امن برای:
+    • پروژه تیمی
+    • branch اصلی (main/master)
+
+--------------------------------
+8. Stash
+--------------------------------
+git stash
+ذخیره موقت تغییرات.
+
+git stash pop
+بازگردانی stash.
+
+--------------------------------
+9. مشاهده تاریخچه
+--------------------------------
+git log --oneline --graph --all
+نمایش گرافیکی تاریخچه.
+3️⃣ git log --oneline --graph --all
+مشاهده تاریخچه گرافیکی
+سناریو
+می‌خواهی بفهمی:
+    • شاخه‌ها کجا از هم جدا شده‌اند
+    • mergeها چگونه انجام شده‌اند
+مثال
+git log --oneline --graph --all
+خروجی نمونه
+*   9f3a1b2 merge feature/login
+|\
+| * 3c4d5e add validation
+| * 6f7g8h add login form
+* | 1a2b3c initial commit
+📌 بسیار مهم برای:
+    • درک branchها
+    • تشخیص conflictها
+
+git show <commit>
+نمایش جزئیات commit.
+4️⃣ git show <commit>
+دیدن جزئیات یک commit خاص
+سناریو
+می‌خواهی بدانی دقیقاً چه تغییراتی در یک commit انجام شده.
+مثال
+git show 3c4d5e
+نتیجه
+    • نام نویسنده
+    • تاریخ
+    • diff کامل فایل‌ها
+📌 جایگزین حرفه‌ای برای:
+git log + git diff
+
+--------------------------------
+10. حذف فایل‌ها
+--------------------------------
+git rm file
+حذف فایل و ثبت در commit بعدی.
+
+--------------------------------
+11. Remote
+--------------------------------
+git remote -v
+نمایش remoteها.
+
+git remote add origin <url>
+اتصال به GitHub.
+
+git remote set-url origin <url>
+تغییر آدرس remote.
+5️⃣ git remote -v
+مشاهده remoteها
+سناریو
+چند remote داری یا شک داری به کجا push می‌کنی.
+مثال
+git remote -v
+خروجی
+origin  git@github.com:user/project.git (fetch)
+origin  git@github.com:user/project.git (push)
+
+6️⃣ git remote add origin <url>
+اتصال پروژه لوکال به GitHub
+سناریو
+پروژه را لوکال ساخته‌ای و حالا می‌خواهی به GitHub وصلش کنی.
+مثال
+git remote add origin git@github.com:user/myproject.git
+سپس:
+git push -u origin main
+
+7️⃣ git remote set-url origin <url>
+تغییر آدرس remote
+سناریو
+ریپازیتوری GitHub را عوض کرده‌ای (مثلاً HTTPS → SSH).
+مثال
+git remote set-url origin git@github.com:user/new-repo.git
+
+--------------------------------
+12. Push / Pull / Fetch
+--------------------------------
+git push origin main
+ارسال تغییرات.
+
+git push --set-upstream origin dev
+اولین push شاخه جدید.
+
+git fetch
+دریافت بدون merge.
+
+git pull
+fetch + merge.
+
+--------------------------------
+13. Clone
+--------------------------------
+git clone <url>
+دریافت کامل پروژه.
+
+--------------------------------
+14. Tagging
+--------------------------------
+git tag
+نمایش tagها.
+
+git tag -a v1.0 -m "message"    (-a annot….)
+git tag -a v1.8 d2265………. (tag be yek id khas)
+ساخت نسخه رسمی.
+Git show v1.2
+git push origin v1.0
+ارسال tag.
+Git tag -l (v*)
+نمایش تمامی تگ ها با حرف (v)
+git push origin --tags
+ارسال همه tagها.
+Git checkout v1.2
+رفتن به یک تگ خاص
+--------------------------------
+15. عملیات پیشرفته
+--------------------------------
+git rebase main
+بازنویسی تاریخچه.
+
+git cherry-pick <commit>
+انتخاب commit خاص.
+8️⃣ git rebase main
+بازنویسی تاریخچه برای تمیز شدن commitها
+سناریو
+در branch feature کار کرده‌ای و می‌خواهی commitهایت روی آخرین main بنشینند.
+مثال
+git checkout feature
+git rebase main
+نتیجه
+main ---- A ---- B
+                 \
+                  C ---- D   (feature)
+📌 مزیت:
+    • تاریخچه خطی و تمیز
+    • بدون commit merge اضافی
+⚠️ استفاده نکن اگر branch قبلاً push شده و تیمی است.
+
+9️⃣ git cherry-pick <commit>
+انتقال یک commit خاص از شاخه دیگر
+سناریو
+یک bugfix فقط در branch dev است و می‌خواهی همان یک commit را به main ببری.
+مثال
+git checkout main
+git cherry-pick 7e8f9a1
+نتیجه
+    • فقط همان commit اعمال می‌شود
+    • بدون merge کل branch
+📌 بسیار کاربردی برای:
+    • hotfix
+    • انتخاب تغییرات خاص
+
+--------------------------------
+16. تنظیمات
+--------------------------------
+git config --list
+نمایش تنظیمات Git.
+
+
+
+
+
+
+🔐 امضای Commit و Tag در Git با GPG (Workflow عملی)
+1️⃣ بررسی کلیدهای موجود GPG
+دستور
+gpg --list-keys
+
+کاربرد
+
+نمایش کلیدهای Public موجود روی سیستم.
+
+خروجی نمونه
+pub   rsa4096 2023-05-10 [SC]
+      ABCD1234EF5678901234567890ABCDEF1234567
+uid           [ultimate] Ali Developer <ali@example.com>
+
+
+📌 اگر خروجی خالی بود → هنوز کلید نداری.
+
+2️⃣ ساخت کلید جدید GPG
+دستور
+gpg --gen-key
+
+مراحل تعاملی
+
+نوع کلید: RSA and RSA
+
+اندازه: 4096
+
+تاریخ انقضا: مثلاً 1y
+
+نام کاربر: Ali Developer
+
+ایمیل: ali@example.com
+
+Passphrase: قوی انتخاب کن
+
+📌 این اطلاعات باید با Git user.email یکی باشد.
+
+3️⃣ بررسی مجدد کلیدهای GPG
+gpg --list-keys
+
+
+حالا باید کلید ساخته‌شده را ببینی.
+
+4️⃣ دیدن Secret Key و گرفتن Key ID
+دستور
+gpg --list-secret-keys --keyid-format LONG
+
+خروجی نمونه
+sec   rsa4096/ABCD1234EF567890 2023-05-10 [SC]
+      1234567890ABCDEF1234567890ABCDEF12345678
+uid           Ali Developer <ali@example.com>
+
+
+📌 بخش مهم:
+
+rsa4096/ABCD1234EF567890
+
+
+🔑 این مقدار = Signing Key
+
+5️⃣ تنظیم نام کاربری Git
+دستور
+git config --global user.name "Ali Developer"
+
+
+📌 نامی که در commitها دیده می‌شود.
+
+6️⃣ تنظیم Signing Key برای Git
+دستور
+git config --global user.signingkey ABCD1234EF567890
+
+
+📌 همان Key ID که از مرحله قبل گرفتی.
+
+7️⃣ (اختیاری ولی حرفه‌ای) امضای خودکار همه commitها
+git config --global commit.gpgsign true
+
+
+از این به بعد:
+
+همه commitها به‌صورت خودکار sign می‌شوند
+
+دیگر نیازی به -S نیست
+
+8️⃣ امضای Tag (Signed Tag)
+ساخت tag امضاشده
+git tag -s v2.1 -m "this is ME"
+
+
+📌 -s یعنی:
+
+این tag با GPG امضا شود
+
+9️⃣ بررسی محتوای Tag
+git show v2.1
+
+خروجی مهم
+tag v2.1
+Tagger: Ali Developer <ali@example.com>
+-----BEGIN PGP SIGNATURE-----
+
+
+وجود signature = امضای معتبر
+
+🔟 اعتبارسنجی Tag
+git tag -v v2.1
+
+خروجی موفق
+gpg: Good signature from "Ali Developer <ali@example.com>"
+
+
+📌 اگر کلید public وجود نداشته باشد → verification fail می‌شود.
+
+1️⃣1️⃣ امضای Commit به‌صورت دستی
+دستور
+git commit -S -m "explain"
+
+
+📌 -S یعنی:
+
+این commit را با GPG امضا کن
+
+اگر auto-sign فعال کرده باشی → لازم نیست.
+
+1️⃣2️⃣ بررسی Commit امضاشده
+git show HEAD
+
+
+یا:
+
+git log --show-signature
+
+خروجی موفق
+gpg: Good signature from "Ali Developer <ali@example.com>"
+
+🧠 جمع‌بندی کل Workflow
+gpg --gen-key
+gpg --list-secret-keys --keyid-format LONG
+git config --global user.name
+git config --global user.signingkey <KEY_ID>
+git commit -S
+git tag -s v2.1
+git tag -v v2.1
+
+⚠️ نکات حرفه‌ای و رایج
+
+اگر خطای gpg failed to sign data گرفتی:
+
+export GPG_TTY=$(tty)
+
+
+برای GitHub:
+
+کلید Public را با دستور زیر بگیر:
+
+gpg --armor --export ABCD1234EF567890
+
+
+در GitHub → Settings → SSH and GPG keys اضافه کن
+
+
+Git Blame و Git Bisect – راهنمای عملی
+1️⃣ Git Blame
+کاربرد
+
+git blame نشان می‌دهد که هر خط از یک فایل آخرین بار توسط چه کسی و در کدام commit تغییر کرده است.
+
+ابزار مهم برای:
+
+Debug
+
+Code Review
+
+بررسی مسئول تغییرات
+
+دستورات پایه
+git blame <file>
+
+مثال عملی
+git blame app.py
+
+
+خروجی نمونه:
+
+a1b2c3d4 (Ali 2024-11-10 12:30:45 +0330  12) def calculate():
+
+
+توضیح:
+
+a1b2c3d4 → هش commit
+
+Ali → نویسنده
+
+تاریخ و زمان
+
+شماره خط
+
+محتوای خط
+
+محدود کردن بازه خطوط
+git blame -L 10,20 app.py
+
+
+فقط خطوط ۱۰ تا ۲۰ را بررسی می‌کند.
+
+گزینه‌های مهم
+
+نمایش ایمیل نویسنده:
+
+git blame -e app.py
+
+
+نادیده گرفتن تغییرات فاصله‌ها:
+
+git blame -w app.py
+
+
+دنبال کردن تغییر نام فایل:
+
+git blame --follow old_name.py
+
+
+ترکیب با git show:
+
+git show a1b2c3d4
+
+سناریوهای واقعی
+
+پیدا کردن مسئول یک باگ:
+
+git blame buggy_file.js
+
+
+بررسی تغییر مشکوک:
+
+git blame -L 45,45 main.c
+
+
+بررسی کد قدیمی و legacy:
+
+git blame legacy_code.py
+git show <commit>
+
+2️⃣ Git Bisect
+کاربرد
+
+git bisect برای پیدا کردن commit خراب (bug-introducing) با روش جستجوی دودویی استفاده می‌شود.
+
+ابزار عالی برای Regression Bugs.
+
+مراحل کار
+1. شروع bisect
+git bisect start
+
+2. مشخص کردن commit خراب
+git bisect bad
+git bisect bad HEAD
+
+3. مشخص کردن commit سالم
+git bisect good <commit>
+
+
+مثال:
+
+git bisect good a1b2c3d
+
+4. چرخه تست
+
+تست برنامه روی commit جاری
+
+اگر خراب:
+
+git bisect bad
+
+
+اگر سالم:
+
+git bisect good
+
+
+Git نصف تاریخچه را می‌گیرد و تکرار می‌کند تا commit خراب پیدا شود.
+
+پایان Bisect
+abc12345 is the first bad commit
+
+بازگشت به HEAD اصلی
+git bisect reset
+
+اتوماتیک‌سازی با اسکریپت
+git bisect run ./test.sh
+git bisect run npm test
+
+
+خروجی 0 → سالم
+
+خروجی غیر صفر → خراب
+
+رد کردن commit خاص
+git bisect skip
+git bisect skip <commit>
+
+مثال کامل
+git bisect start
+git bisect bad HEAD
+git bisect good v1.2
+# تست → bad/good
+git bisect reset
+
+
+Git Stash & Clean – راهنمای کاربردی
+1️⃣ git stash
+کاربرد
+
+ذخیره‌ی موقت تغییرات انجام‌شده (Tracked files) بدون commit
+برای وقتی که:
+
+وسط کار هستی
+
+می‌خواهی شاخه عوض کنی
+
+یا سریع working tree را تمیز کنی
+
+دستور پایه
+git stash
+
+چه اتفاقی می‌افتد؟
+
+تغییرات tracked ذخیره می‌شوند
+
+working directory تمیز می‌شود
+
+فایل‌ها به آخرین commit برمی‌گردند
+
+سناریو
+
+در حال کدنویسی هستی، ولی:
+
+می‌خواهی سریع branch عوض کنی
+
+یا pull بگیری
+
+git stash
+git checkout main
+
+2️⃣ git stash list
+کاربرد
+
+نمایش تمام stashهای ذخیره‌شده
+
+git stash list
+
+خروجی نمونه
+stash@{0}: On dev: fix login bug
+stash@{1}: On main: test refactor
+
+
+📌 stash@{0} = آخرین stash
+
+3️⃣ git stash pop
+کاربرد
+
+اعمال stash
+
+حذف stash از لیست
+
+git stash pop
+
+نتیجه
+
+تغییرات برمی‌گردند
+
+stash حذف می‌شود
+
+⚠️ اگر conflict ایجاد شود:
+
+stash حذف نمی‌شود
+
+باید conflict را حل کنی
+
+اعمال stash خاص
+git stash pop stash@{1}
+
+4️⃣ git stash apply
+کاربرد
+
+اعمال stash بدون حذف آن
+
+git stash apply
+
+
+یا:
+
+git stash apply stash@{1}
+
+
+📌 تفاوت کلیدی:
+
+دستور	stash حذف می‌شود؟
+pop	✅ بله
+apply	❌ خیر
+سناریوی حرفه‌ای
+
+می‌خواهی یک stash را روی چند branch امتحان کنی:
+
+git stash apply stash@{0}
+
+5️⃣ git stash push -m "message"
+کاربرد
+
+ذخیره stash با پیام مشخص (بسیار توصیه می‌شود)
+
+git stash push -m "WIP: login form validation"
+
+مزیت
+
+مدیریت بهتر stashها
+
+تشخیص سریع stash موردنظر
+
+📌 جایگزین مدرن برای:
+
+git stash save "message"   ❌ (deprecated)
+
+6️⃣ git clean -f
+کاربرد
+
+حذف فایل‌های Untracked (خطرناک)
+
+git clean -f
+
+چه چیزهایی حذف می‌شوند؟
+
+فایل‌هایی که git add نشده‌اند
+
+فایل‌های ساخته‌شده (build، temp)
+
+⚠️ برگشت‌پذیر نیست
+
+پیش‌نمایش قبل از حذف (بسیار مهم)
+git clean -n
+
+حذف پوشه‌ها هم
+git clean -fd
+
+🧠 ترکیب حرفه‌ای Stash + Clean
+سناریوی واقعی
+
+می‌خواهی پروژه را کاملاً تمیز کنی:
+
+git stash
+git clean -fd
+
+
+بعداً:
+
+git stash pop
+
+⚠️ نکات مهم و دام‌های رایج
+
+git stash فقط Tracked files را ذخیره می‌کند
+
+برای Untracked files:
+
+git stash -u
+
+
+یا:
+
+git stash push -u -m "include untracked"
+
+
+git clean بسیار خطرناک است → همیشه اول -n
+
+📌 خلاصه سریع (Cheat Sheet)
+git stash
+git stash list
+git stash push -m "message"
+git stash pop
+git stash apply stash@{n}
+git clean -n
+git clean -fd
