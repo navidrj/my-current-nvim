@@ -62,7 +62,7 @@ require('lazy').setup({
     config = function()
       require('mason').setup()
       require('mason-lspconfig').setup({
-        ensure_installed = { 'pyright', 'ruff_lsp' },
+        ensure_installed = { 'pyright', 'ruff' },
         automatic_installation = true,
         automatic_setup = false,
       })
