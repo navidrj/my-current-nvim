@@ -1,13 +1,12 @@
--- ~/.config/nvim/init.lua
+--------------------------------------------------
+-- LEADER
+--------------------------------------------------
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
 
--- Set leader key to space
-vim.g.mapleader = ' '
-vim.g.maplocalleader = ' '
-
--- Run current Python file in terminal with <leader>0
-vim.api.nvim_set_keymap('n', '<leader>0', ':terminal python3 %<CR>', { noremap = true, silent = true })
-
--- Basic Neovim settings
+--------------------------------------------------
+-- BASIC OPTIONS
+--------------------------------------------------
 vim.opt.number = true
 vim.opt.relativenumber = true
 vim.opt.tabstop = 4
@@ -17,215 +16,277 @@ vim.opt.smartindent = true
 vim.opt.wrap = false
 vim.opt.termguicolors = true
 vim.opt.cursorline = true
-vim.opt.clipboard = 'unnamedplus'
-vim.opt.mouse = 'a'
+vim.opt.clipboard = "unnamedplus"
+vim.opt.mouse = "a"
 vim.opt.updatetime = 300
 vim.opt.timeoutlen = 500
 
--- Bootstrap lazy.nvim
-local lazypath = vim.fn.stdpath('data') .. '/lazy/lazy.nvim'
+--------------------------------------------------
+-- RUN PYTHON
+--------------------------------------------------
+vim.keymap.set("n", "<leader>0", ":terminal python3 %<CR>", { silent = true })
+
+--------------------------------------------------
+-- BOOTSTRAP LAZY.NVIM
+--------------------------------------------------
+local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.loop.fs_stat(lazypath) then
   vim.fn.system({
-    'git',
-    'clone',
-    '--filter=blob:none',
-    'https://github.com/folke/lazy.nvim.git',
-    '--branch=stable',
+    "git",
+    "clone",
+    "--filter=blob:none",
+    "https://github.com/folke/lazy.nvim.git",
+    "--branch=stable",
     lazypath,
   })
 end
 vim.opt.rtp:prepend(lazypath)
 
--- Plugin configuration
-require('lazy').setup({
-  -- Treesitter
-  {
-    'nvim-treesitter/nvim-treesitter',
-    build = ':TSUpdate',
-    config = function()
-      require('nvim-treesitter.configs').setup({
-        ensure_installed = { 'python', 'lua', 'json', 'yaml', 'markdown' },
-        highlight = { enable = true },
-        indent = { enable = true },
-      })
-    end,
+--------------------------------------------------
+-- PLUGINS
+--------------------------------------------------
+require("lazy").setup({
+
+--------------------------------------------------
+-- TREESITTER
+--------------------------------------------------
+{
+  "nvim-treesitter/nvim-treesitter",
+  build = ":TSUpdate",
+  config = function()
+    require("nvim-treesitter.configs").setup({
+      ensure_installed = { "python", "lua", "json", "yaml", "markdown" },
+      highlight = { enable = true },
+      indent = { enable = true },
+    })
+  end,
+},
+
+--------------------------------------------------
+-- LSP + MASON (FIXED)
+--------------------------------------------------
+{
+  "neovim/nvim-lspconfig",
+  dependencies = {
+    "williamboman/mason.nvim",
+    "williamboman/mason-lspconfig.nvim",
+    "hrsh7th/cmp-nvim-lsp",
   },
+  config = function()
+    require("mason").setup()
 
-  -- LSP & Mason
-  {
-    'neovim/nvim-lspconfig',
-    dependencies = {
-      'williamboman/mason.nvim',
-      'williamboman/mason-lspconfig.nvim',
-      'hrsh7th/cmp-nvim-lsp',
-    },
-    config = function()
-      require('mason').setup()
-      require('mason-lspconfig').setup({
-        ensure_installed = { 'pyright', 'ruff' },
-        automatic_installation = true,
-        automatic_setup = false,
-      })
+    require("mason-lspconfig").setup({
+      ensure_installed = { "pyright", "ruff" },
+    })
 
-      require('mason-lspconfig').setup_handlers({
-        function(server_name)
-          require('lspconfig')[server_name].setup({
-            on_attach = function(client, bufnr)
-              local opts = { buffer = bufnr, silent = true }
-              vim.keymap.set('n', 'gd', vim.lsp.buf.definition, opts)
-              vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
-              vim.keymap.set('n', '<leader>rn', vim.lsp.buf.rename, opts)
-              vim.keymap.set('n', '<leader>ca', vim.lsp.buf.code_action, opts)
-              vim.keymap.set('n', '<leader>f', vim.lsp.buf.format, opts)
-            end,
-            capabilities = require('cmp_nvim_lsp').default_capabilities(
-              vim.lsp.protocol.make_client_capabilities()
-            ),
-          })
-        end,
-      })
-    end,
-  },
+    local lspconfig = require("lspconfig")
+    lspconfig.ruff.setup({
+        cmd = { "ruff-lsp" },
+        filetypes = { "python" },
+        root_dir = lspconfig.util.root_pattern("pyproject.toml", ".git"),
+        on_attach = on_attach,  -- قبلا تعریف شده
+    })
+    local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-  -- Autocompletion
-  {
-    'hrsh7th/nvim-cmp',
-    dependencies = {
-      'hrsh7th/cmp-nvim-lsp',
-      'hrsh7th/cmp-buffer',
-      'hrsh7th/cmp-path',
-      'L3MON4D3/LuaSnip',
-      'saadparwaiz1/cmp_luasnip',
-    },
-    config = function()
-      local cmp = require('cmp')
-      local luasnip = require('luasnip')
+    local on_attach = function(_, bufnr)
+      local opts = { buffer = bufnr, silent = true }
+      vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+      vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
+      vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
+      vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+      vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+      vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
+      vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts)
+      vim.keymap.set("n", "<leader>f", function()
+        vim.lsp.buf.format({ async = true })
+      end, opts)
+    end
 
-      local has_words_before = function()
-        local line, col = unpack(vim.api.nvim_win_get_cursor(0))
-        return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match('%s') == nil
-      end
+    require("mason-lspconfig").setup_handlers({
+      function(server)
+        lspconfig[server].setup({
+          on_attach = on_attach,
+          capabilities = capabilities,
+        })
+      end,
 
-      cmp.setup({
-        snippet = { expand = function(args) luasnip.lsp_expand(args.body) end },
-        mapping = cmp.mapping.preset.insert({
-          ['<C-h>'] = cmp.mapping(function(fallback)
-            if cmp.visible() then cmp.select_next_item()
-            elseif luasnip.expand_or_jumpable() then luasnip.expand_or_jump()
-            elseif has_words_before() then cmp.complete()
-            else fallback() end
-          end, { 'i', 's' } ),
-          ['<S-Tab>'] = cmp.mapping(function(fallback)
-            if cmp.visible() then cmp.select_prev_item()
-            elseif luasnip.jumpable(-1) then luasnip.jump(-1)
-            else fallback() end
-          end, { 'i', 's' } ),
-          ['<C-e>'] = cmp.mapping.abort(),
-          ['<CR>'] = cmp.mapping.confirm({ select = true }),
-        }),
-        sources = cmp.config.sources({ { name = 'nvim_lsp' }, { name = 'luasnip' } }, { { name = 'buffer' }, { name = 'path' } }),
-      })
-    end,
-  },
-
-  -- Codeium AI completion
-  {
-    'Exafunction/windsurf.nvim',
-    dependencies = { 'nvim-lua/plenary.nvim' },
-    config = function()
-      require('codeium').setup({
-        virtual_text = { enabled = true },
-        key_bindings = {
-          accept = '<M-q>',
-          next = '<M-]>',
-          prev = '<M-[>',
-          clear = '<C-e>',
-        },
-      })
-    end,
-  },
-
-  -- File explorer
-  {
-    'nvim-tree/nvim-tree.lua',
-    dependencies = { 'nvim-tree/nvim-web-devicons' },
-    config = function()
-      require('nvim-tree').setup({ view = { width = 30 }, filters = { dotfiles = false } })
-      vim.keymap.set('n', '<leader>e', ':NvimTreeToggle<CR>', { desc = 'Toggle file explorer' })
-    end,
-  },
-
-  -- Telescope
-  {
-    'nvim-telescope/telescope.nvim',
-    dependencies = { 'nvim-lua/plenary.nvim' },
-    config = function()
-      require('telescope').setup({
-        defaults = {
-          mappings = {
-            i = {
-              ['<C-j>'] = 'move_selection_next',
-              ['<C-k>'] = 'move_selection_previous',
+      ["ruff"] = function()
+        lspconfig.ruff.setup({
+          on_attach = on_attach,
+          capabilities = capabilities,
+          init_options = {
+            settings = {
+              args = {},
             },
           },
-        },
-      })
-      vim.keymap.set('n', '<leader>ff', ':Telescope find_files<CR>', { desc = 'Find files' })
-      vim.keymap.set('n', '<leader>fg', ':Telescope live_grep<CR>', { desc = 'Live grep' })
-    end,
-  },
+        })
+      end,
+    })
+  end,
+},
 
-  -- Lualine statusline
-  {
-    'nvim-lualine/lualine.nvim',
-    dependencies = { 'nvim-tree/nvim-web-devicons' },
-    config = function()
-      require('lualine').setup({
-        options = { theme = 'auto' },
-        sections = {
-          lualine_a = { 'mode' },
-          lualine_b = { 'branch', 'diff' },
-          lualine_c = { { 'filename', path = 1 } },
-          lualine_x = { 'diagnostics', 'fileformat', 'filetype' },
-          lualine_y = { 'progress' },
-          lualine_z = { 'location' },
-        },
-      })
-    end,
+--------------------------------------------------
+-- COMPLETION (CMP + COPILOT)
+--------------------------------------------------
+{
+  "hrsh7th/nvim-cmp",
+  dependencies = {
+    "hrsh7th/cmp-nvim-lsp",
+    "hrsh7th/cmp-buffer",
+    "hrsh7th/cmp-path",
+    "L3MON4D3/LuaSnip",
+    "saadparwaiz1/cmp_luasnip",
+    "zbirenbaum/copilot-cmp",
   },
+  config = function()
+    local cmp = require("cmp")
+    local luasnip = require("luasnip")
 
-  -- Jupytext for notebooks
-  {
-    'goerz/jupytext.vim',
-    config = function()
-      vim.g.jupytext_filetype_map = { python = 'py:percent' }
-    end,
-  },
+    cmp.setup({
+      snippet = {
+        expand = function(args)
+          luasnip.lsp_expand(args.body)
+        end,
+      },
+      mapping = cmp.mapping.preset.insert({
+        ["<CR>"] = cmp.mapping.confirm({ select = true }),
+        ["<C-e>"] = cmp.mapping.abort(),
+      }),
+      sources = {
+        { name = "copilot" },
+        { name = "nvim_lsp" },
+        { name = "luasnip" },
+        { name = "buffer" },
+        { name = "path" },
+      },
+    })
+  end,
+},
 
-  -- Commenting
-  {
-    'numToStr/Comment.nvim',
-    config = function()
-      require('Comment').setup()
-    end,
-  },
+--------------------------------------------------
+-- GITHUB COPILOT
+--------------------------------------------------
+{
+  "zbirenbaum/copilot.lua",
+  cmd = "Copilot",
+  event = "InsertEnter",
+  config = function()
+    require("copilot").setup({
+      suggestion = {
+        enabled = true,
+        auto_trigger = true,
+        keymap = { accept = "<C-l>" },
+      },
+      panel = {
+        enabled = true,
+      },
+    })
+  end,
+},
 
-  -- Colorscheme
-  {
-    'folke/tokyonight.nvim',
-    config = function()
-      vim.cmd('colorscheme tokyonight')
-    end,
+--------------------------------------------------
+-- NEOAI (GPT)
+--------------------------------------------------
+{
+  "Bryley/neoai.nvim",
+  dependencies = {
+    "nvim-lua/plenary.nvim",
+    "nvim-telescope/telescope.nvim",
+    "MunifTanjim/nui.nvim",
   },
+  config = function()
+    require("neoai").setup({
+      provider = "openrouter",
+      api_key = "REMOVED_API_KEY",
+      model = "openai/gpt-4o-mini",
+      mappings = {
+        ["<leader>7"] = "code_complete",
+        ["<leader>6"] = "explain_code",
+        ["<leader>ar"] = "refactor",
+        ["<leader>at"] = "unit_test",
+        ["<leader>ad"] = "docstring",
+      },
+    })
+  end,
+},
+
+--------------------------------------------------
+-- FILE TREE
+--------------------------------------------------
+{
+  "nvim-tree/nvim-tree.lua",
+  dependencies = { "nvim-tree/nvim-web-devicons" },
+  config = function()
+    require("nvim-tree").setup()
+    vim.keymap.set("n", "<leader>e", ":NvimTreeToggle<CR>")
+  end,
+},
+
+--------------------------------------------------
+-- TELESCOPE
+--------------------------------------------------
+{
+  "nvim-telescope/telescope.nvim",
+  dependencies = { "nvim-lua/plenary.nvim" },
+  config = function()
+    require("telescope").setup()
+    vim.keymap.set("n", "<leader>ff", ":Telescope find_files<CR>")
+    vim.keymap.set("n", "<leader>fg", ":Telescope live_grep<CR>")
+  end,
+},
+
+--------------------------------------------------
+-- STATUSLINE
+--------------------------------------------------
+{
+  "nvim-lualine/lualine.nvim",
+  dependencies = { "nvim-tree/nvim-web-devicons" },
+  config = function()
+    require("lualine").setup({ options = { theme = "auto" } })
+  end,
+},
+
+--------------------------------------------------
+-- JUPYTEXT
+--------------------------------------------------
+{
+  "goerz/jupytext.vim",
+  config = function()
+    vim.g.jupytext_filetype_map = { python = "py:percent" }
+  end,
+},
+
+--------------------------------------------------
+-- COMMENTS
+--------------------------------------------------
+{
+  "numToStr/Comment.nvim",
+  config = function()
+    require("Comment").setup()
+  end,
+},
+
+--------------------------------------------------
+-- THEME
+--------------------------------------------------
+{
+  "folke/tokyonight.nvim",
+  config = function()
+    vim.cmd("colorscheme tokyonight")
+  end,
+},
+
 })
 
--- Python-specific autocommands
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'python',
+--------------------------------------------------
+-- PYTHON AUTOCMD
+--------------------------------------------------
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = "python",
   callback = function()
-    vim.keymap.set('n', '<leader>r', ':w | !python3 %<CR>', { desc = 'Run Python file' })
-    local venv = os.getenv('VIRTUAL_ENV')
-    vim.g.python3_host_prog = venv and (venv .. '/bin/python3') or '/usr/bin/python3'
+    vim.keymap.set("n", "<leader>r", ":w | !python3 %<CR>")
+    local venv = os.getenv("VIRTUAL_ENV")
+    vim.g.python3_host_prog = venv and (venv .. "/bin/python3") or "/usr/bin/python3"
   end,
 })
 
