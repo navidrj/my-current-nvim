@@ -183,7 +183,7 @@ require("lazy").setup({
   config = function()
     require("neoai").setup({
       provider = "openai",
-      api_key = "",
+      --api_key = "",
       model = "gpt-4o-mini",  -- یا gpt-4 بسته به نیازت
       mappings = {
         ["<leader>ac"] = "code_complete",
