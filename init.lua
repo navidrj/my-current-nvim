@@ -80,13 +80,6 @@ require("lazy").setup({
     })
 
     local lspconfig = require("lspconfig")
-    lspconfig.ruff.setup({
-        cmd = { "ruff-lsp" },
-        filetypes = { "python" },
-        root_dir = lspconfig.util.root_pattern("pyproject.toml", ".git"),
-        on_attach = on_attach,  -- قبلا تعریف شده
-    })
-    local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
     local on_attach = function(_, bufnr)
       local opts = { buffer = bufnr, silent = true }
@@ -102,25 +95,21 @@ require("lazy").setup({
       end, opts)
     end
 
-    require("mason-lspconfig").setup_handlers({
-      function(server)
-        lspconfig[server].setup({
-          on_attach = on_attach,
-          capabilities = capabilities,
-        })
-      end,
+    local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-      ["ruff"] = function()
-        lspconfig.ruff.setup({
-          on_attach = on_attach,
-          capabilities = capabilities,
-          init_options = {
-            settings = {
-              args = {},
-            },
-          },
-        })
-      end,
+    -- Pyright
+    lspconfig.pyright.setup({
+      on_attach = on_attach,
+      capabilities = capabilities,
+    })
+
+    -- Ruff
+    lspconfig.ruff.setup({
+      cmd = { "ruff-lsp" },
+      filetypes = { "python" },
+      root_dir = lspconfig.util.root_pattern("pyproject.toml", ".git"),
+      on_attach = on_attach,
+      capabilities = capabilities,
     })
   end,
 },
@@ -172,20 +161,17 @@ require("lazy").setup({
   event = "InsertEnter",
   config = function()
     require("copilot").setup({
-      suggestion = {
-        enabled = true,
-        auto_trigger = true,
-        keymap = { accept = "<C-l>" },
-      },
-      panel = {
-        enabled = true,
-      },
+      suggestion = { enabled = true, auto_trigger = true, keymap = { accept = "<C-l>" } },
+      panel = { enabled = true },
     })
   end,
 },
 
 --------------------------------------------------
 -- NEOAI (GPT)
+--------------------------------------------------
+--------------------------------------------------
+-- NEOAI (GPT) - OpenAI
 --------------------------------------------------
 {
   "Bryley/neoai.nvim",
@@ -196,12 +182,12 @@ require("lazy").setup({
   },
   config = function()
     require("neoai").setup({
-      provider = "openrouter",
+      provider = "openai",
       api_key = "REMOVED_API_KEY",
-      model = "openai/gpt-4o-mini",
+      model = "gpt-4o-mini",  -- یا gpt-4 بسته به نیازت
       mappings = {
-        ["<leader>7"] = "code_complete",
-        ["<leader>6"] = "explain_code",
+        ["<leader>ac"] = "code_complete",
+        ["<leader>ae"] = "explain_code",
         ["<leader>ar"] = "refactor",
         ["<leader>at"] = "unit_test",
         ["<leader>ad"] = "docstring",
@@ -210,7 +196,7 @@ require("lazy").setup({
   end,
 },
 
---------------------------------------------------
+    --------------------------------------------------
 -- FILE TREE
 --------------------------------------------------
 {
